@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GENTRY</title>
+<meta name="application-name" content="GENTRY">
+<meta name="apple-mobile-web-app-title" content="GENTRY">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0D0F12">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230D0F12'/%3E%3Crect x='36' y='36' width='440' height='440' fill='none' stroke='%23C6A87C' stroke-width='6'/%3E%3Ctext x='256' y='358' text-anchor='middle' font-family='Playfair Display,Georgia,Times New Roman,serif' font-weight='700' font-size='300' fill='%23C6A87C'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--ac:#C6A87C;--bg:#0D0F12;--card:#161920;--line:#262B36;--mut:#9E9A93}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:#F2EFE9;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.mut{color:var(--mut)}
+h1,h2{font-family:'Playfair Display',Georgia,'Times New Roman',serif}
+h1{color:#E6D3B3;letter-spacing:.015em;font-weight:700;line-height:1.15}
+h2{color:#C6A87C;letter-spacing:.02em;font-weight:600;font-size:1.25rem}
+h3{color:#F2EFE9;font-weight:600}
+::placeholder{color:#9E9A93;opacity:.75}
+.ac{color:var(--ac)}
+.bgac{background:var(--ac);color:#0D0F12}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.chk{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--mut);display:grid;place-items:center;color:transparent;transition:.15s}
+.chk.on{background:var(--ac);border-color:var(--ac);color:#0D0F12}
+.x{margin-left:auto;color:var(--mut);font-size:22px;line-height:1;padding:2px 6px}
+.inp{width:100%;background:#0D0F12;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:inherit;font:inherit;outline:none}
+.inp:focus{border-color:var(--ac)}
+.btn{background:var(--ac);color:#0D0F12;font-weight:600;border-radius:12px;padding:0 16px;flex:none}
+.pill{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.pill.on{background:var(--ac);color:#0D0F12;border-color:var(--ac)}
+.pill.posted{background:#4E8D7C;border-color:#4E8D7C;color:#F3F4F6}
+.ok{color:#4E8D7C}
+.done .bar>i{background:#4E8D7C}
+.low{font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;border:1px dashed var(--mut);color:var(--mut);flex:none}
+.low.on{background:#D97757;border:1px solid #D97757;color:#0D0F12}
+.low.buy{background:var(--ac);border:1px solid var(--ac);color:#0D0F12}
+.low.own{border:1px solid #4E8D7C;color:#4E8D7C}
+select.inp{width:auto;flex:none}
+.bar{height:7px;border-radius:9px;background:#262B36;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .3s}
+nav{position:fixed;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);background:#161920;border-top:1px solid #262B36;z-index:20}
+nav button{flex:1;padding:10px 2px 9px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;line-height:1.15;gap:3px;font-size:11px;font-weight:600;color:var(--mut)}
+nav button.on{color:var(--ac)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+textarea.inp{resize:none}
+.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:36px;margin:-6px 0 -6px -8px;color:#63605B;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sortable-ghost{opacity:.35}
+@keyframes flash{0%,45%{box-shadow:inset 0 0 0 1.5px #C6A87C;border-color:#C6A87C}100%{box-shadow:inset 0 0 0 1.5px transparent}}
+.flash{animation:flash .7s ease-out}
+#auth{position:fixed;inset:0;z-index:60;background:#0D0F12;overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.greet{font-family:'Playfair Display',Georgia,'Times New Roman',serif;color:#C6A87C;letter-spacing:.02em;font-weight:600;font-size:1.05rem}
+.signout{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--mut);margin-right:-8px}
+.signout:active{color:#C6A87C}
+.brand{font-family:'Playfair Display',Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.22em;color:#E6D3B3;font-weight:700}
+.brand-sm{font-family:'Playfair Display',Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.3em;color:#E6D3B3;font-weight:700;font-size:1.3rem;line-height:1.2}
+[data-sid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-sid] textarea,[data-sid] input{-webkit-user-select:text;user-select:text}
+.sortable-drag{background:#161920!important;border:1px solid #C6A87C!important;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:1!important;z-index:50}
+</style>
+</head>
+<body>
+<main id="view" class="max-w-md mx-auto px-4 pt-5 pb-28"></main>
+<div id="auth" hidden></div>
+<nav><div class="max-w-md mx-auto flex" id="nav"></div></nav>
+
+<script>
+const K='dash-v1';
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const dayKey=()=>dk(new Date());
+const weekKey=()=>{const d=new Date();return dk(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)))};
+
+function seedProducts(){
+  return [['Tongue scraper'],['Body scrubber / back scrubber'],['Body lotion'],['Shaver / trimmer'],['Nail cutter'],['Hair serum'],['Shampoo (Head & Shoulders - Clear and Balanced)',1],['Conditioner'],['Cleanser'],['Toner'],['Moisturizer'],['Face serum'],['Sun cream'],['Fragrance'],['Mouth freshener']].map(p=>({id:uid(),t:p[0],cat:/fragrance/i.test(p[0])?'Fragrance':'Hygiene',note:'',got:!!p[1],low:false,buy:true}));
+}
+function seed(){
+  const r=(t,type,done=false)=>({id:uid(),t,type,done});
+  return{pv:2,tab:'hyg',day:dayKey(),week:weekKey(),
+    routines:[r('Cleanse & moisturize (morning)','d',true),r('Sunscreen','d',true),r('Brush & floss (night)','d'),r('Moisturizer (night)','d'),
+      r('Exfoliate face','w'),r('Face mask','w'),r('Trim nails','w'),r('Change pillowcase','w',true)],
+    products:seedProducts(),
+    ideas:[{id:uid(),t:'My 5-minute morning routine',st:'Idea',hook:'Nobody told me this step mattered most…',script:'Cold open on the mirror. Show 3 products max. End with the one thing I stopped doing.'},
+      {id:uid(),t:'Behind the scenes: starting a business',st:'Filming',hook:'I spent $0 on ads and got my first 10 customers.',script:'Talk to camera, cut to screen recording of the first orders.'},
+      {id:uid(),t:'Desk setup tour',st:'Editing',hook:'',script:'B-roll first, voiceover second.'},
+      {id:uid(),t:'What I learned in 30 days',st:'Posted',hook:'Day 30 looked nothing like day 1.',script:''}],
+    milestones:[{id:uid(),t:'Define target customer',done:true},{id:uid(),t:'Write one-page business plan',done:true},{id:uid(),t:'Register the business name',done:false},{id:uid(),t:'Open a business bank account',done:false},{id:uid(),t:'Launch a landing page',done:false},{id:uid(),t:'Land first 10 customers',done:false}],
+    notes:'Startup budget\n- Domain + hosting: $120\n- Camera light: $65\n- Packaging samples: $90\n\nTotal so far: $275\n\nTo check: pricing for bulk orders.',
+    hobbies:[{id:uid(),t:'Guitar practice',goal:4,n:2},{id:uid(),t:'Run 5k',goal:3,n:1},{id:uid(),t:'Read 30 minutes',goal:5,n:3}]};
+}
+function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&o.routines){if(!o.pv){o.products=seedProducts();o.pv=2;try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}o.products.forEach(x=>{if(!x.cat)x.cat=/fragrance|perfume|cologne/i.test(x.t)?'Fragrance':'Hygiene';if(x.note===undefined)x.note='';if(x.buy===undefined)x.buy=true});return o}}}catch(e){}return seed()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+let S=load();
+let rt='d',flt='All';
+function rollover(){
+  if(S.day!==dayKey()){S.routines.forEach(x=>{if(x.type==='d')x.done=false});S.day=dayKey()}
+  if(S.week!==weekKey()){S.routines.forEach(x=>{if(x.type==='w')x.done=false});S.hobbies.forEach(h=>h.n=0);S.week=weekKey()}
+  save();
+}
+
+const TABS=[
+ ['hyg','Style & Care','#C6A87C','<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'],
+ ['con','Content','#C6A87C','<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>'],
+ ['biz','Business','#C6A87C','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>'],
+ ['hob','Hobbies','#C6A87C','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>']];
+const CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+const GRIP='<span class="grip" role="img" aria-label="Drag to reorder"><svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span>';
+let sorts=[];
+function reorder(list,ids){
+  const set=new Set(ids),arr=S[list],map=new Map(arr.map(x=>[x.id,x]));
+  const slots=[];arr.forEach((x,i)=>{if(set.has(x.id))slots.push(i)});
+  const out=arr.slice();ids.forEach((id,k)=>{if(map.has(id)&&slots[k]!==undefined)out[slots[k]]=map.get(id)});
+  S[list]=out;save();
+}
+function initSort(){
+  sorts.forEach(s=>{try{s.destroy()}catch(e){}});sorts=[];
+  if(!window.Sortable)return;
+  [['plist','products'],['ilist','ideas'],['mlist','milestones'],['hlist','hobbies']].forEach(([id,list])=>{
+    const el=document.getElementById(id);if(!el)return;
+    sorts.push(Sortable.create(el,{handle:'.grip',draggable:'[data-sid]',animation:160,forceFallback:true,fallbackOnBody:true,fallbackTolerance:3,ghostClass:'sortable-ghost',dragClass:'sortable-drag',chosenClass:'sortable-chosen',onEnd:()=>reorder(list,[...el.children].filter(n=>n.dataset.sid).map(n=>n.dataset.sid))}));
+  });
+}
+const STAT=['Idea','Filming','Editing','Posted'];
+
+const chk=(on,a,l,id)=>`<button class="chk ${on?'on':''}" data-a="${a}" data-l="${l}" data-id="${id}" aria-label="Toggle">${CHECK}</button>`;
+const del=(l,id)=>`<button class="x" data-a="del" data-l="${l}" data-id="${id}" aria-label="Delete">×</button>`;
+const addForm=(f,ph)=>`<form data-f="${f}" class="flex gap-2 mt-3"><input class="inp" name="t" placeholder="${ph}" autocomplete="off" maxlength="120"><button class="btn" type="submit">Add</button></form>`;
+const head=(t,sub)=>`<h1 class="text-3xl">${t}</h1><p class="mut text-sm mt-1 mb-5">${sub}</p>`;
+const prog=(a,b)=>`<div class="bar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div>`;
+
+const PCATS=['Hygiene','Fragrance','Clothes','Jewelry'];
+let pf='All',shop=false,pq='';
+const isBuy=x=>(x.cat==='Clothes'||x.cat==='Jewelry')?x.buy:x.low;
+function plist(){
+  const q=pq.trim().toLowerCase();
+  const l=S.products.filter(x=>(pf==='All'||x.cat===pf)&&(!shop||isBuy(x))&&(!q||(x.t+' '+(x.note||'')).toLowerCase().includes(q)));
+  if(!l.length)return '<p class="mut text-sm px-4 py-4">'+(S.products.length?'No items match.':'Your list is empty.')+'</p>';
+  return l.map(x=>{
+    const wear=x.cat==='Clothes'||x.cat==='Jewelry';
+    const sub=[pf==='All'?x.cat:'',x.note?esc(x.note):''].filter(Boolean).join(': ');
+    const btn=wear?`<button class="low ${x.buy?'buy':'own'} w-[92px] text-center" data-a="buy" data-id="${x.id}">${x.buy?'To Buy':'Owned'}</button>`:`<button class="low ${x.low?'on':''} w-[92px] text-center" data-a="low" data-id="${x.id}">Running low</button>`;
+    return `<div class="row" data-sid="${x.id}">${GRIP}<div class="flex-1 min-w-0"><div>${esc(x.t)}</div>${sub?`<div class="text-xs mut mt-0.5">${sub}</div>`:''}</div>${btn}${del('products',x.id)}</div>`}).join('');
+}
+function vStyle(){
+  const cnt=S.products.filter(isBuy).length;
+  const pills=['All',...PCATS].map(c=>`<button class="pill ${pf===c?'on':''}" data-a="pf" data-v="${c}">${c}</button>`).join('');
+  const sel=pf==='All'?'Hygiene':pf;
+  return head('Grooming & Style','Everything you own and still need to buy.')+
+  `<input type="search" class="inp mb-3" placeholder="Search items" value="${esc(pq)}" data-fld="search" autocomplete="off">
+  <div class="flex gap-2 overflow-x-auto pb-3 -mx-4 px-4">${pills}</div>
+  <button class="pill ${shop?'on':''} mb-4" data-a="shop">Shopping List (${cnt})</button>
+  <section class="card p-4"><div id="plist" class="-mx-4">${plist()}</div>
+  <form data-f="product" class="mt-3"><input class="inp mb-2" name="t" placeholder="Add an item" autocomplete="off" maxlength="120"><div class="flex gap-2"><select class="inp" name="cat" aria-label="Category">${PCATS.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('')}</select><input class="inp min-w-0" name="note" placeholder="Note (size, scent, store)" maxlength="60" autocomplete="off"><button class="btn" type="submit">Add</button></div></form></section>`;
+}
+function vHyg(){
+  const p=S.products,got=p.filter(x=>x.got).length;
+  return head('My Products','')+
+  `<section class="card p-4"><div class="-mx-4">${p.length?p.map(x=>`<div class="row"><span class="flex-1 min-w-0">${esc(x.t)}</span><button class="low ${x.low?'on':''} w-[92px] text-center" data-a="low" data-id="${x.id}">Running low</button>${del('products',x.id)}</div>`).join(''):'<p class="mut text-sm px-4 py-3">Your list is empty.</p>'}</div>${addForm('product','Add a product')}</section>`;
+}
+function vHygOld(){
+  const items=S.routines.filter(x=>x.type===rt),dn=items.filter(x=>x.done).length;
+  const seg=['d','w'].map(k=>`<button class="pill ${rt===k?'on':''}" data-a="rt" data-v="${k}">${k==='d'?'Daily':'Weekly'}</button>`).join('');
+  const prods=S.products;
+  return head('Hygiene Products','Routines reset on their own each day and week.')+
+  `<section class="card p-4"><div class="flex items-center justify-between mb-3"><div class="flex gap-2">${seg}</div><span class="text-sm mut">${dn} of ${items.length} done</span></div>${prog(dn,items.length)}
+  <div class="mt-3 -mx-4">${items.length?items.map(x=>`<div class="row">${chk(x.done,'tog','routines',x.id)}<span class="${x.done?'line-through mut':''}">${esc(x.t)}</span>${del('routines',x.id)}</div>`).join(''):'<p class="mut text-sm px-4 py-3">Nothing here yet. Add your first step below.</p>'}</div>
+  ${addForm('routine','Add a '+(rt==='d'?'daily':'weekly')+' step')}</section>
+  <h2 class="text-lg font-semibold mt-7 mb-2">Products to buy</h2>
+  <section class="card p-4"><div class="-mx-4">${prods.length?prods.map(x=>`<div class="row">${chk(x.got,'tog','products',x.id)}<span class="${x.got?'line-through mut':''}">${esc(x.t)}</span><button class="low ${x.low?'on':''} ml-auto" data-a="low" data-id="${x.id}">Running low</button>${del('products',x.id).replace('margin-left:auto','')}</div>`).join(''):'<p class="mut text-sm px-4 py-3">Your list is empty.</p>'}</div>
+  ${addForm('product','Add a product')}</section>`;
+}
+function vCon(){
+  const list=S.ideas.filter(i=>flt==='All'||i.st===flt);
+  const chips=['All',...STAT].map(s=>`<button class="pill ${flt===s?'on':''}" data-a="flt" data-v="${s}">${s}${s==='All'?'':' '+S.ideas.filter(i=>i.st===s).length}</button>`).join('');
+  return head('Content','Track each video from idea to posted.')+
+  `<div class="flex gap-2 overflow-x-auto pb-3 -mx-4 px-4">${chips}</div>
+  <section class="card p-4 mb-4">${addForm('idea','New video idea').replace('mt-3','')}</section>
+  <div id="ilist">${list.length?list.map(i=>`<article class="card p-4 mb-3" data-sid="${i.id}"><div class="flex items-start gap-2">${GRIP}<h3 class="font-semibold text-lg leading-snug">${esc(i.t)}</h3>${del('ideas',i.id)}</div>
+  <div class="flex gap-1.5 flex-wrap my-3">${STAT.map(s=>`<button class="pill ${i.st===s?(s==='Posted'?'posted':'on'):''}" data-a="st" data-id="${i.id}" data-v="${s}">${s}</button>`).join('')}</div>
+  <label class="text-xs mut">Hook</label><textarea class="inp mt-1 mb-2" rows="2" data-fld="hook" data-id="${i.id}" placeholder="The first line viewers hear">${esc(i.hook)}</textarea>
+  <label class="text-xs mut">Script notes</label><textarea class="inp mt-1" rows="3" data-fld="script" data-id="${i.id}" placeholder="Beats, shots, call to action">${esc(i.script)}</textarea></article>`).join(''):'<p class="mut text-sm text-center py-8">No ideas with this status.</p>'}</div>`;
+}
+function vBiz(){
+  const m=S.milestones,d=m.filter(x=>x.done).length;
+  return head('Business','Milestones and a quick place for numbers.')+
+  `<section class="card p-4"><h2 class="font-semibold mb-3">Milestones</h2>
+  <div id="mlist" class="mt-3 -mx-4">${m.map(x=>`<div class="row" data-sid="${x.id}">${GRIP}<span class="flex-1 min-w-0">${esc(x.t)}</span>${del('milestones',x.id)}</div>`).join('')}</div>${addForm('milestone','Add a milestone')}</section>
+  <h2 class="font-semibold mt-7 mb-2">Scratchpad</h2>
+  <textarea id="pad" class="inp" rows="12" placeholder="Notes, budget figures, ideas…" data-fld="notes">${esc(S.notes)}</textarea>
+  <p class="text-xs mut mt-2">Saves as you type.</p>`;
+}
+function vHob(){
+  return head('Hobbies','Tap to log a session. Counts reset every Monday.')+
+  '<div id="hlist">'+S.hobbies.map(h=>{const hit=h.n>=h.goal;return `<article class="card p-4 mb-3" data-sid="${h.id}"><div class="flex items-start gap-2">${GRIP}<div><h3 class="font-semibold text-lg">${esc(h.t)}</h3><p class="text-sm ${hit?'ok':'mut'}">${hit?'Goal reached this week':h.n+' of '+h.goal+' sessions this week'}</p></div>${del('hobbies',h.id)}</div>
+  <div class="my-3 ${hit?'done':''}">${prog(Math.min(h.n,h.goal),h.goal)}</div>
+  <div class="flex gap-2"><button class="btn flex-1 py-3 text-base" data-a="inc" data-id="${h.id}" data-v="1">Log a session (${h.n})</button><button class="pill !px-4" data-a="inc" data-id="${h.id}" data-v="-1" aria-label="Undo one">−1</button></div></article>`}).join('')+'</div>'+
+  `<section class="card p-4 mt-4"><form data-f="hobby"><input class="inp mb-2" name="t" placeholder="New hobby or habit" maxlength="80" autocomplete="off"><div class="flex gap-2 items-center"><label class="text-sm mut flex-1">Sessions per week</label><input class="inp !w-20 text-center" name="goal" type="number" min="1" max="21" value="3"><button class="btn py-2.5" type="submit">Add</button></div></form></section>`;
+}
+
+function render(){
+  rollover();
+  const t=TABS.find(x=>x[0]===S.tab)||TABS[0];
+  document.documentElement.style.setProperty('--ac',t[2]);
+  $('#nav').innerHTML=TABS.map(x=>`<button class="${x[0]===S.tab?'on':''}" data-a="tab" data-v="${x[0]}" style="${x[0]===S.tab?'color:'+x[2]:''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${x[3]}</svg>${x[1]}</button>`).join('');
+  $('#view').innerHTML=topBar()+{hyg:vStyle,con:vCon,biz:vBiz,hob:vHob}[t[0]]();initSort();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id,l=b.dataset.l,v=b.dataset.v;
+  const it=(list)=>S[list].find(x=>x.id===id);
+  if(a==='signout'){signOut();return}
+  if(a==='tab'){S.tab=v;scrollTo(0,0)}
+  else if(a==='rt')rt=v;
+  else if(a==='flt')flt=v;
+  else if(a==='pf')pf=v;
+  else if(a==='shop')shop=!shop;
+  else if(a==='buy'){const x=it('products');x.buy=!x.buy}
+  else if(a==='tog'){const x=it(l);x[l==='products'?'got':'done']=!x[l==='products'?'got':'done']}
+  else if(a==='low'){const x=it('products');x.low=!x.low}
+  else if(a==='del')S[l]=S[l].filter(x=>x.id!==id);
+  else if(a==='st')it('ideas').st=v;
+  else if(a==='inc'){const h=it('hobbies');h.n=Math.max(0,h.n+Number(v))}
+  save();render();
+});
+document.addEventListener('input',e=>{
+  const f=e.target.dataset.fld;if(!f)return;
+  if(f==='search'){pq=e.target.value;$('#plist').innerHTML=plist();return}
+  if(f==='notes')S.notes=e.target.value;
+  else{const i=S.ideas.find(x=>x.id===e.target.dataset.id);if(i)i[f]=e.target.value}
+  save();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const form=e.target,f=form.dataset.f,t=form.t.value.trim();if(!t)return;
+  if(f==='routine')S.routines.push({id:uid(),t,type:rt,done:false});
+  if(f==='product'){const c=form.cat.value;S.products.push({id:uid(),t,cat:c,note:form.note.value.trim(),got:false,low:false,buy:true})}
+  if(f==='idea'){S.ideas.unshift({id:uid(),t,st:'Idea',hook:'',script:''});flt='All'}
+  if(f==='milestone')S.milestones.push({id:uid(),t,done:false});
+  if(f==='hobby')S.hobbies.push({id:uid(),t,goal:Math.max(1,Math.min(21,parseInt(form.goal.value)||3)),n:0});
+  save();render();
+  const n=document.querySelector('[data-f="'+f+'"] input');if(n&&f!=='hobby')n.focus();
+});
+
+/* Long-press to edit */
+let lp=null,modal=null,openedAt=0;
+const LISTS={plist:'products',ilist:'ideas',mlist:'milestones',hlist:'hobbies'};
+const lpCancel=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+document.addEventListener('pointerdown',e=>{
+  if(modal||e.button>0)return;
+  const card=e.target.closest('[data-sid]');if(!card)return;
+  if(e.target.closest('.grip,button,input,textarea,select,a,label'))return;
+  const list=LISTS[card.parentElement&&card.parentElement.id];if(!list)return;
+  lpCancel();
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),750);if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}openEdit(list,card.dataset.sid)},500)};
+});
+document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8)lpCancel()});
+['pointerup','pointercancel','touchmove','dragstart'].forEach(ev=>document.addEventListener(ev,lpCancel,true));
+window.addEventListener('scroll',lpCancel,true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-sid]')&&!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEdit()});
+function closeEdit(){if(modal){modal.remove();modal=null;document.body.style.overflow=''}}
+function openEdit(list,id){
+  const it=S[list].find(x=>x.id===id);if(!it)return;
+  const f=(label,html)=>`<label class="block mb-3"><span class="text-xs mut block mb-1">${label}</span>${html}</label>`;
+  const name=f('Title',`<input class="inp" name="t" maxlength="120" value="${esc(it.t)}" autocomplete="off">`);
+  let body='',title='Edit item';
+  if(list==='products'){
+    body=f('Name',`<input class="inp" name="t" maxlength="120" value="${esc(it.t)}" autocomplete="off">`)+
+      f('Category',`<select class="inp !w-full" name="cat">${PCATS.map(c=>`<option ${c===it.cat?'selected':''}>${c}</option>`).join('')}</select>`)+
+      f('Status','<select class="inp !w-full" name="st"></select>')+
+      f('Note',`<input class="inp" name="note" maxlength="60" placeholder="Size, scent, store" value="${esc(it.note||'')}" autocomplete="off">`);
+  }else if(list==='ideas'){
+    title='Edit idea';
+    body=name+f('Status',`<select class="inp !w-full" name="st">${STAT.map(s=>`<option ${s===it.st?'selected':''}>${s}</option>`).join('')}</select>`)+
+      f('Hook',`<textarea class="inp" name="hook" rows="2" placeholder="The first line viewers hear">${esc(it.hook||'')}</textarea>`)+
+      f('Script notes',`<textarea class="inp" name="script" rows="4" placeholder="Beats, shots, call to action">${esc(it.script||'')}</textarea>`);
+  }else if(list==='milestones'){
+    title='Edit milestone';body=name;
+  }else{
+    title='Edit hobby';
+    body=f('Name',`<input class="inp" name="t" maxlength="80" value="${esc(it.t)}" autocomplete="off">`)+
+      `<div class="flex gap-3">`+f('Sessions per week',`<input class="inp" name="goal" type="number" min="1" max="21" value="${it.goal}">`).replace('class="block mb-3"','class="block mb-3 flex-1"')+f('Logged this week',`<input class="inp" name="n" type="number" min="0" value="${it.n}">`).replace('class="block mb-3"','class="block mb-3 flex-1"')+`</div>`;
+  }
+  closeEdit();
+  modal=document.createElement('div');
+  modal.className='fixed inset-0 z-40 flex items-center justify-center p-4';
+  modal.style.background='rgba(13,15,18,.78)';
+  modal.innerHTML=`<form class="w-full max-w-md" style="background:#161920;border:1px solid #262B36;border-radius:20px;padding:20px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.6)"><h2 class="mb-4">${title}</h2>${body}<div class="flex gap-3 mt-5"><button type="button" data-x="cancel" class="flex-1 py-3 rounded-xl" style="border:1px solid #262B36;color:var(--mut);font-weight:600">Cancel</button><button type="submit" class="btn flex-1 py-3">Save Changes</button></div></form>`;
+  document.body.appendChild(modal);
+  document.body.style.overflow='hidden';
+  openedAt=Date.now();
+  const m=modal,form=m.querySelector('form'),g=n=>form.elements[n]?form.elements[n].value:'';
+  if(list==='products'){
+    const sel=form.elements.st,cat=form.elements.cat;
+    const wear=()=>cat.value==='Clothes'||cat.value==='Jewelry';
+    const sync=()=>{const w=wear(),cur=sel.value||(w?(it.buy?'flag':'ok'):(it.low?'flag':'ok'));sel.innerHTML=`<option value="flag">${w?'To Buy':'Running low'}</option><option value="ok">${w?'Owned':'Stocked'}</option>`;sel.value=cur};
+    cat.addEventListener('change',sync);sync();
+  }
+  m.addEventListener('click',e=>{if((e.target===m&&Date.now()-openedAt>400)||e.target.closest('[data-x=cancel]'))closeEdit()});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();e.stopPropagation();
+    const t=g('t').trim();if(!t){form.elements.t.focus();return}
+    it.t=t;
+    if(list==='products'){const c=g('cat'),w=c==='Clothes'||c==='Jewelry',fl=g('st')==='flag';it.cat=c;it.note=g('note').trim();if(w)it.buy=fl;else it.low=fl}
+    else if(list==='ideas'){it.st=g('st');it.hook=g('hook');it.script=g('script')}
+    else if(list==='hobbies'){it.goal=Math.max(1,Math.min(21,parseInt(g('goal'))||it.goal));it.n=Math.max(0,parseInt(g('n'))||0)}
+    closeEdit();save();render();
+  });
+}
+
+/* Welcome + sign in (local to this device) */
+const UK='dash-user',SK='dash-session';
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let session=rd(SK);
+async function hashPin(p,salt){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){return btoa(unescape(encodeURIComponent(salt+':'+p)))}
+}
+function topBar(){
+  const nm=session&&session.mode==='user'&&session.name?esc(session.name):'Guest';
+  return `<div class="mb-5"><div class="flex items-start justify-between"><div><p class="brand-sm">GENTRY</p><p class="text-xs mut mt-0.5" style="letter-spacing:.06em">Standards. Style. Ambition.</p></div><button data-a="signout" class="signout" aria-label="Sign out" title="Sign out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div><p class="greet mt-4">Welcome, ${nm}</p></div>`;
+}
+function enterApp(){$('#auth').hidden=true;$('#view').hidden=false;$('nav').hidden=false;render();scrollTo(0,0)}
+function signOut(){closeEdit();session=null;try{localStorage.removeItem(SK)}catch(e){}authView('home')}
+const setErr=t=>{const n=$('#autherr');if(n)n.textContent=t};
+function authView(v){
+  const a=$('#auth');$('#view').hidden=true;$('nav').hidden=true;a.hidden=false;a.scrollTop=0;
+  const shell=inner=>`<div class="max-w-md mx-auto min-h-full px-6 py-10 flex flex-col">${inner}</div>`;
+  const fld=(l,n,t,ph,ac)=>`<label class="block mb-4"><span class="text-xs mut block mb-1.5">${l}</span><input class="inp" name="${n}" type="${t}" placeholder="${ph}" autocomplete="${ac}"></label>`;
+  const hasUser=!!rd(UK);
+  if(v==='signup'){
+    a.innerHTML=shell(`<button data-go="home" class="self-start text-sm mut mb-8 py-1">Back</button><h1 class="text-4xl mb-2">Create your profile</h1><p class="mut text-sm mb-8">${hasUser?'A profile already exists on this device. Creating a new one replaces it; your lists stay.':'Saved only on this device.'}</p><form data-auth="signup" novalidate>${fld('Full name','fn','text','Your full name','name')}${fld('Email','em','email','you@example.com','email')}${fld('4-digit PIN or password','pw','password','Choose a PIN or password','new-password')}<p id="autherr" class="text-sm mb-3" style="color:#D97757;min-height:1.25rem" role="alert"></p><button class="btn w-full py-4 text-base" type="submit">Create Account</button></form><p class="text-sm mut text-center mt-6">Already have a profile? <button data-go="signin" class="ac underline underline-offset-4">Sign in</button></p>`);
+  }else if(v==='signin'){
+    a.innerHTML=shell(`<button data-go="home" class="self-start text-sm mut mb-8 py-1">Back</button><h1 class="text-4xl mb-2">Welcome back</h1><p class="mut text-sm mb-8">${hasUser?'Sign in to open your lists.':'No profile on this device yet. Create one to sign in.'}</p><form data-auth="signin" novalidate>${fld('Email','em','email','you@example.com','email')}${fld('PIN or password','pw','password','Your PIN or password','current-password')}<p id="autherr" class="text-sm mb-3" style="color:#D97757;min-height:1.25rem" role="alert"></p><button class="btn w-full py-4 text-base" type="submit">Sign In</button></form><p class="text-sm mut text-center mt-6">New here? <button data-go="signup" class="ac underline underline-offset-4">Create a profile</button></p>`);
+  }else{
+    a.innerHTML=shell(`<div class="flex-1 flex flex-col justify-center py-10"><div style="width:44px;height:1px;background:#C6A87C" class="mb-8"></div><h1 class="brand text-5xl mb-4">GENTRY</h1><p class="mut text-base" style="letter-spacing:.04em">Standards. Style. Ambition.</p></div><div class="pb-2"><button data-go="signup" class="btn w-full py-4 text-base mb-3">Get Started / Sign Up</button><button data-go="signin" class="w-full py-4 rounded-xl text-base" style="border:1px solid #C6A87C;color:#C6A87C;font-weight:600">Sign In</button><button data-go="skip" class="block mx-auto mt-6 text-sm mut underline underline-offset-4">Skip to Dashboard</button><p class="text-xs text-center mt-6" style="color:#63605B">Your profile and lists stay on this device.</p></div>`);
+  }
+}
+$('#auth').addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(!b)return;
+  const g=b.dataset.go;
+  if(g==='skip'){session={mode:'demo'};wr(SK,session);enterApp()}else authView(g);
+});
+$('#auth').addEventListener('submit',async e=>{
+  e.preventDefault();e.stopPropagation();
+  const f=e.target,el=f.elements,kind=f.dataset.auth;
+  const em=el.em.value.trim().toLowerCase(),pw=el.pw.value;
+  if(kind==='signup'){
+    const name=el.fn.value.trim();
+    if(!name)return setErr('Please enter your full name.');
+    if(!/^\S+@\S+\.\S+$/.test(em))return setErr('Enter a valid email address.');
+    if(pw.length<4)return setErr('Use at least 4 characters for your PIN or password.');
+    const salt=Math.random().toString(36).slice(2,10),h=await hashPin(pw,salt);
+    if(!wr(UK,{name,email:em,salt,h}))return setErr('Couldn’t save your profile. Check that browser storage is available.');
+    session={mode:'user',name,email:em};wr(SK,session);enterApp();
+  }else{
+    const p=rd(UK);
+    if(!p)return setErr('No profile on this device yet. Create one first.');
+    const h=await hashPin(pw,p.salt);
+    if(p.email!==em||p.h!==h)return setErr('That email and PIN don’t match.');
+    session={mode:'user',name:p.name,email:p.email};wr(SK,session);enterApp();
+  }
+});
+function boot(){
+  if(session&&(session.mode==='demo'||(session.mode==='user'&&rd(UK))))enterApp();
+  else{session=null;authView('home')}
+}
+/* Home screen icon + manifest (built at load so the file stays self-contained) */
+(function(){
+  const add=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)};
+  const draw=()=>{
+    const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+    x.fillStyle='#0D0F12';x.fillRect(0,0,512,512);
+    x.strokeStyle='#C6A87C';x.lineWidth=6;x.strokeRect(36,36,440,440);
+    x.fillStyle='#C6A87C';x.font='700 300px "Playfair Display",Georgia,"Times New Roman",serif';x.textAlign='center';x.fillText('G',256,358);
+    return c.toDataURL('image/png');
+  };
+  const apply=()=>{try{
+    const png=draw();add('apple-touch-icon',png);
+    if(/^https?:/.test(location.protocol)){
+      const m={name:'GENTRY',short_name:'GENTRY',description:'Standards. Style. Ambition.',start_url:location.href,display:'standalone',background_color:'#0D0F12',theme_color:'#0D0F12',icons:[{src:png,sizes:'512x512',type:'image/png',purpose:'any'}]};
+      add('manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m)));
+    }
+  }catch(e){}};
+  const f=document.fonts&&document.fonts.load?document.fonts.load('700 300px "Playfair Display"').catch(()=>{}):Promise.resolve();
+  f.then(apply);
+})();
+boot();
+</script>
+</body>
+</html>
